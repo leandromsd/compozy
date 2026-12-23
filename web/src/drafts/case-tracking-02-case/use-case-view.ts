@@ -32,6 +32,8 @@ export interface CaseViewModel {
   pickGraph: (id: string | null) => void;
   /** Opens the group that holds an attempt and selects it. */
   reveal: (attemptId: string) => void;
+  /** How many times the reader asked where an attempt is. The same attempt counts again. */
+  reveals: number;
   loadAttempts: (stepId: string) => void;
   failedStep: string | null;
   loadEvents: () => void;
@@ -40,7 +42,8 @@ export interface CaseViewModel {
   confirm: (kind: StatementKind | null) => void;
   /** `false`: the daemon did not save it, so the confirmation stays open with the note. */
   stateResult: (statement: Statement) => boolean;
-  withdrawResult: () => void;
+  /** With a statement, only while that one is still the current result. */
+  withdrawResult: (only?: Statement) => void;
   saveFailed: boolean;
 }
 
@@ -105,6 +108,7 @@ export function useCaseView({ scenario, view: startView, open }: CaseStart): Cas
   const [pinned, setPinned] = useState<ReadonlySet<string>>(
     () => new Set(scenario.selected ? [scenario.selected] : [])
   );
+  const [reveals, setReveals] = useState(0);
   const [graphPick, pickGraph] = useState<string | null>(scenario.picked ?? null);
   const [loaded, setLoaded] = useState<Readonly<Record<string, number>>>({});
   const [eventCount, setEventCount] = useState(EVENT_PAGE);
@@ -168,7 +172,9 @@ export function useCaseView({ scenario, view: startView, open }: CaseStart): Cas
       pickGraph(null);
       openGroupOf(attemptId);
       select(attemptId);
+      setReveals(count => count + 1);
     },
+    reveals,
     loadAttempts: stepId => {
       setFailedStep(null);
       setLoaded(previous => ({ ...previous, [stepId]: (previous[stepId] ?? PAGE) + PAGE }));
@@ -182,11 +188,12 @@ export function useCaseView({ scenario, view: startView, open }: CaseStart): Cas
       setLog(previous => ({ ...previous, current: statement }));
       return true;
     },
-    withdrawResult: () =>
-      setLog(({ current, withdrawn }) => ({
-        current: null,
-        withdrawn: current ? [...withdrawn, current] : withdrawn,
-      })),
+    withdrawResult: only =>
+      setLog(previous => {
+        const { current, withdrawn } = previous;
+        if (!current || (only && only !== current)) return previous;
+        return { current: null, withdrawn: [...withdrawn, current] };
+      }),
     saveFailed,
   };
 }

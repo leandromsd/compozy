@@ -245,7 +245,6 @@ function Chapter({
       <div className={cn("flex min-w-0 flex-col gap-2 pt-0.5", next && "pb-7")}>
         {time ? (
           <time
-            aria-hidden="true"
             className="-mb-1.5 text-xs text-subtle tabular-nums @2xl/case:hidden"
             dateTime={time}
           >

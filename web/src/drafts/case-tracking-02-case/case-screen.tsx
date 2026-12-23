@@ -21,7 +21,7 @@ function jump(stepId: string) {
 
 export function CaseScreen({ start }: { start: CaseStart }) {
   const model = useCaseView(start);
-  const { data, view, selectedId } = model;
+  const { data, view, selectedId, reveals } = model;
   const body = useRef<HTMLDivElement>(null);
   const selected = findRow(model.full, selectedId);
 
@@ -39,7 +39,7 @@ export function CaseScreen({ start }: { start: CaseStart }) {
     const late = new MutationObserver(() => show() && late.disconnect());
     late.observe(region, { childList: true, subtree: true });
     return () => late.disconnect();
-  }, [view, selectedId]);
+  }, [view, selectedId, reveals]);
 
   const close = () => {
     const id = selectedId;

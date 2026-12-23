@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 
 import { Button, buttonVariants, cn, PillGroup } from "@compozy/ui";
 
-import { clock, day, duration, plural, type CountMessage } from "../case-tracking-shared/format";
-import { outcomeLabel, statedBy } from "../case-tracking-shared/labels";
+import { clock, day, plural, type CountMessage } from "../case-tracking-shared/format";
+import { caseDuration, outcomeLabel, statedBy } from "../case-tracking-shared/labels";
 import { CaseStateLabel, OutcomeMark } from "../case-tracking-shared/marks";
 import type { AttemptStatus, Case } from "../case-tracking-shared/model";
 import { BatchLink, CaseNotes, LastAgent, OtherResults } from "./case-header-facts";
@@ -215,7 +215,7 @@ function Outcome({ data }: { data: Case }) {
 export function CaseHeader({ model }: { model: CaseViewModel }) {
   const locale = useLocale();
   const { data } = model;
-  const length = duration(Date.parse(data.updated_at) - Date.parse(data.opened_at), locale);
+  const length = caseDuration(data, locale);
   return (
     <header className="flex flex-col gap-3.5">
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-small-body text-muted-foreground">

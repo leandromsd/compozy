@@ -23,6 +23,7 @@ import {
   canStateNoAction,
   liveSessions,
   operatorResult,
+  type Statement,
   type StatementKind,
 } from "../case-tracking-shared/statement";
 import { useStatementFocus } from "./use-statement-focus";
@@ -47,10 +48,15 @@ function Confirmation({
   const [note, setNote] = useState("");
   const live = liveSessions(model.data);
   const confirm = () => {
-    if (!model.stateResult({ kind, note: note.trim() || undefined })) return;
+    const statement: Statement = { kind, note: note.trim() || undefined };
+    if (!model.stateResult(statement)) return;
     onClose();
     toast.message(m.cases_result_saved({ result: caseStateLabel(kind, locale) }, { locale }), {
-      action: { label: m.cases_undo({}, { locale }), onClick: model.withdrawResult },
+      action: {
+        label: m.cases_undo({}, { locale }),
+        // The notice can outlive its statement, and must not take back a later one.
+        onClick: () => model.withdrawResult(statement),
+      },
     });
   };
   return (

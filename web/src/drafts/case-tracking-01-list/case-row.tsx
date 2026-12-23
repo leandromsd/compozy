@@ -9,9 +9,10 @@ import { ListingRow } from "@compozy/ui";
 import { AgentAvatar } from "../always-on-agents-shared/agent-avatar";
 import { agentName } from "../case-tracking-shared/fixtures/agents";
 import { LIST_NOW, screenOf } from "../case-tracking-shared/fixtures/cases";
-import { clock, day, duration, list, number, plural } from "../case-tracking-shared/format";
+import { clock, day, list, number, plural } from "../case-tracking-shared/format";
 import {
   agentText,
+  caseDuration,
   caseStateLabel,
   outcomeCount,
   seenAgainText,
@@ -32,9 +33,8 @@ const updatedText = (at: string, locale: Locale) =>
   at.slice(0, 10) === LIST_NOW.slice(0, 10) ? clock(at, locale) : day(at, locale);
 
 function elapsed(data: CaseSummary, locale: Locale) {
-  const length = Date.parse(data.updated_at) - Date.parse(data.opened_at);
   return {
-    value: duration(length, locale),
+    value: caseDuration(data, locale),
     label: data.closed_at ? m.cases_row_total({}, { locale }) : m.cases_row_elapsed({}, { locale }),
   };
 }

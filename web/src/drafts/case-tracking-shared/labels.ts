@@ -340,6 +340,12 @@ export function attemptDuration(attempt: Attempt, locale: Locale): string | null
   return duration(Date.parse(attempt.ended_at) - Date.parse(attempt.started_at), locale);
 }
 
+/** From the opening to the end. A later sighting updates a closed case and does not extend it. */
+export const caseDuration = (
+  { opened_at, updated_at, closed_at }: Pick<Case, "opened_at" | "updated_at" | "closed_at">,
+  locale: Locale
+) => duration(Date.parse(closed_at ?? updated_at) - Date.parse(opened_at), locale);
+
 const ENDED = new Set<AttemptStatus>([
   "completed",
   "failed",
