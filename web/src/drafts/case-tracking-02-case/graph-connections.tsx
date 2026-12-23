@@ -118,7 +118,7 @@ export function GraphConnections({
 }) {
   const locale = useLocale();
   const [all, setAll] = useState(false);
-  const ranked = data.graph.edges.toSorted((a, b) => b.count - a.count);
+  const ranked = [...data.graph.edges].sort((a, b) => b.count - a.count);
   const short = !narrow && !all && ranked.length > SHOWN;
   const shown = short ? ranked.slice(0, SHOWN) : ranked;
   // A connection that is selected on the canvas stays in the short list too.

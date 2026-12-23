@@ -159,8 +159,8 @@ function DenseSpan({
   onOpen: () => void;
 }) {
   const locale = useLocale();
-  const starts = lane.steps.flatMap(step => step.first_started_at ?? []).toSorted();
-  const ends = lane.steps.flatMap(step => step.last_ended_at ?? []).toSorted();
+  const starts = lane.steps.flatMap(step => step.first_started_at ?? []).sort();
+  const ends = lane.steps.flatMap(step => step.last_ended_at ?? []).sort();
   const live = lane.steps.some(step => (step.status_totals.running ?? 0) > 0);
   const end = live ? data.updated_at : ends.at(-1);
   if (!starts[0] || !end) return null;

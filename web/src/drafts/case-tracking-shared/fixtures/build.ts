@@ -239,7 +239,7 @@ function toStep(seed: RelatedStep, main: ReadonlySet<string>, day: string): Step
     last_ended_at: attempts.every(item => item.ended_at)
       ? attempts
           .flatMap(item => item.ended_at ?? [])
-          .toSorted()
+          .sort()
           .at(-1)
       : undefined,
     ...rest,
@@ -364,7 +364,8 @@ function lastAgentOf(steps: readonly Step[], path: readonly string[]): Case["las
     .flatMap(step => step.attempts.map(attempt => ({ step, attempt })))
     .filter(({ attempt }) => isLive(attempt) && attempt.session?.accessible !== false)
     .sort((a, b) => (b.attempt.started_at ?? "").localeCompare(a.attempt.started_at ?? ""));
-  const last = live?.step ?? steps.find(step => step.id === path.findLast(id => id !== "outcome"));
+  const last =
+    live?.step ?? steps.find(step => step.id === [...path].reverse().find(id => id !== "outcome"));
   return last?.agent_name ? { agent_name: last.agent_name, role: last.role } : undefined;
 }
 
@@ -398,7 +399,7 @@ function seenAgain(signals: readonly Signal[], events: readonly CaseEvent[]): Ca
         signal_key === key && at && at > first_seen_at ? [at] : []
       )
     )
-    .toSorted();
+    .sort();
   const last_at = repeats.at(-1);
   return last_at ? { count: repeats.length, last_at } : undefined;
 }
@@ -410,7 +411,7 @@ function datedSignals(signals: readonly Signal[], events: readonly CaseEvent[]):
     return {
       ...item,
       first_seen_at: seen[0] ?? item.first_seen_at,
-      last_seen_at: [item.last_seen_at, ...seen].toSorted().at(-1) ?? item.last_seen_at,
+      last_seen_at: [item.last_seen_at, ...seen].sort().at(-1) ?? item.last_seen_at,
     };
   });
 }

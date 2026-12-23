@@ -49,7 +49,7 @@ export function withStatements(data: Case, { current, withdrawn }: StatementLog)
 
   const at = later(data, withdrawn.length * 2);
   const own = toOutcome(current, at);
-  const ranked = [own, ...outcomesIn(data)].toSorted((a, b) => b.strength - a.strength);
+  const ranked = [own, ...outcomesIn(data)].sort((a, b) => b.strength - a.strength);
   const busy = data.state === "needs_operator" || data.state === "in_progress";
   const state: CaseState = busy ? data.state : current.kind;
   return {

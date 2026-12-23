@@ -38,7 +38,7 @@ export function bendsOf({ at, direction }: GraphPlacement): (source: string) => 
   const across = (id: string) => at.get(id)?.[direction === "LR" ? "y" : "x"] ?? 0;
   return source => {
     const peers = [...at.keys()].filter(id => rank(id) === rank(source));
-    const order = peers.toSorted((a, b) => across(a) - across(b)).indexOf(source);
+    const order = [...peers].sort((a, b) => across(a) - across(b)).indexOf(source);
     return (order - (peers.length - 1) / 2) * BEND;
   };
 }

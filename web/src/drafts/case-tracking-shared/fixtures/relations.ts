@@ -48,7 +48,8 @@ function relationOf(
   const last = earlier.at(-1);
   if (!last) return undefined;
 
-  const session = seed.session && earlier.findLast(item => item.session === seed.session);
+  const session =
+    seed.session && [...earlier].reverse().find(item => item.session === seed.session);
   if (session) {
     return { kind: "resumed", to: session.id, evidence: "recorded", rule: "same_session" };
   }
@@ -66,7 +67,7 @@ function relationOf(
     return { kind: "separate", to: last.id, evidence, rule: "different_signal" };
   }
   const asked = at(day, seed.started_at);
-  const open = earlier.findLast(item => wasOpen(day, item, asked));
+  const open = [...earlier].reverse().find(item => wasOpen(day, item, asked));
   if (open) {
     return { kind: "separate", to: open.id, evidence: "derived", rule: "overlaps_earlier" };
   }
@@ -116,7 +117,7 @@ export function relate(seed: CaseSeed): RelatedSeed {
   const steps = seed.steps.flatMap((step): RelatedStep[] => {
     const seen = step.attempts
       .filter(item => !item.denied)
-      .toSorted((a, b) => at(seed.day, a.started_at) - at(seed.day, b.started_at));
+      .sort((a, b) => at(seed.day, a.started_at) - at(seed.day, b.started_at));
     if (seen.length === 0) return [];
     const related = seen.map((item, index) => ({
       ...item,

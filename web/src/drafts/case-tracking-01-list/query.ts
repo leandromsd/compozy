@@ -125,7 +125,7 @@ export function runQuery(cases: readonly CaseSummary[], query: ListQuery): ListR
     filter => filter.field === "state" && filter.values.includes(NO_WORK)
   );
   const all = searching || query.noWork || asked;
-  const rows = matched.filter(data => all || hasWork(data)).toSorted(order(query.sortBy));
+  const rows = matched.filter(data => all || hasWork(data)).sort(order(query.sortBy));
   return {
     items: toItems(rows, query.groupBy),
     total: rows.length,
