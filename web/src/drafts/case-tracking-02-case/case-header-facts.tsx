@@ -2,11 +2,13 @@
 import * as m from "@compozy/i18n/messages/cases";
 import { useLocale } from "@compozy/i18n/react";
 import { ArrowUpRight, Layers, RotateCcw } from "@compozy/ui/icons";
+import { protoHref } from "@protohq/cli";
 
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@compozy/ui";
 
 import { AgentAvatar } from "../always-on-agents-shared/agent-avatar";
 import { agentName } from "../case-tracking-shared/fixtures/agents";
+import { screenOf } from "../case-tracking-shared/fixtures/cases";
 import { clock, day, number, plural } from "../case-tracking-shared/format";
 import { agentText, outcomeLabel, seenAgainText, statedBy } from "../case-tracking-shared/labels";
 import { CaseStateLabel } from "../case-tracking-shared/marks";
@@ -115,7 +117,7 @@ export function BatchLink({ data }: { data: Case }) {
             <li key={item.case_id}>
               <a
                 className="flex flex-col gap-0.5 rounded-md px-2 py-1.5 text-small-body outline-none hover:bg-surface-2 focus-visible:shadow-focus-ring"
-                href={`#${item.case_id}`}
+                href={protoHref("case-tracking-02-case", screenOf(item.case_id))}
               >
                 <span className="wrap-anywhere text-fg">{item.title}</span>
                 <CaseStateLabel className="text-xs text-muted-foreground" state={item.state} />

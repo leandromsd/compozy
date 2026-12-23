@@ -1,7 +1,7 @@
 /** Rows of the case list: every case of the other fixtures, and thousands of synthetic ones. */
 import type { Case, CaseOutcome, CaseState, CaseSummary } from "../model";
 import { AGENTS } from "./agents";
-import { BATCH_CASE, BATCH_SIGNAL_CASE } from "./batch";
+import { BATCH_CASE, BATCH_SIBLINGS, BATCH_SIGNAL_CASE } from "./batch";
 import { pullRequest, signal, source } from "./build";
 import { CAME_BACK_CASE, ORIGIN_DENIED_CASE, OWN_SESSION_CASE } from "./edges";
 import { HANDOFF_CASE } from "./handoff";
@@ -63,6 +63,7 @@ const SCREEN: Record<string, string> = {
   [HANDOFF_CASE.id]: "flow-5",
   [BATCH_CASE.id]: "flow-7-key",
   [BATCH_SIGNAL_CASE.id]: "flow-7",
+  ...Object.fromEntries(BATCH_SIBLINGS.map(({ screen, data }) => [data.id, screen])),
   [DIRECT_CASE.id]: "flow-2",
   [NO_FIX_CASE.id]: "flow-3",
   [RETRY_CASE.id]: "flow-4",

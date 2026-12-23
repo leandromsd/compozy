@@ -6,7 +6,7 @@ export const flow = defineFlow({
   spec: "case-tracking-view",
   description:
     "A person checks that a silent agent was working, and sees a failed source as a failure.",
-  start: ["list", "quiet-pt"],
+  start: ["list", "loading", "quiet-pt"],
   nodes: {
     list: { proto: "case-tracking-01-list", state: "default" },
     default: { proto: "case-tracking-03-quiet", state: "default" },
@@ -45,7 +45,7 @@ export const flow = defineFlow({
     "quiet-failed-pt": { proto: "case-tracking-03-quiet", state: "source-failed-pt", end: true },
   },
   edges: [
-    ["list", "loading", { on: "Quiet heartbeats" }],
+    ["list", "default", { on: "Quiet heartbeats" }],
     ["loading", "default", { on: "The read ends", kind: "overlay" }],
     ["loading", "error", { on: "The read fails", kind: "overlay" }],
     ["error", "default", { on: "Try again", kind: "overlay" }],

@@ -5,7 +5,7 @@
  * and names the other five. `BATCH_CASE` is the same work when the source gives all six alarms one
  * explicit case key.
  */
-import type { Case, CaseState, Signal } from "../model";
+import type { Case, CaseState, Gap, Signal } from "../model";
 import {
   askedBy,
   buildCase,
@@ -189,6 +189,14 @@ const PATH = ["origin", "triage", "investigator", "orchestrator", "implementer",
 const caseId = (alarm: Alarm) => `case_demo_batch_${alarm.id}`;
 const [TIMEOUT, ...OTHERS] = ALARMS as [Alarm, ...Alarm[]];
 
+/** The session of the webhook alarm is gone. */
+const DELETED: Gap = {
+  id: "g_webhook",
+  kind: "session_deleted",
+  between: ["a_triage", "a_inv_webhook"],
+  at: `${DAY}T02:13:30Z`,
+};
+
 /** One explicit key from the source: a single case with six signals. */
 export const BATCH_CASE: Case = buildCase({
   id: "case_demo_batch",
@@ -218,16 +226,51 @@ export const BATCH_CASE: Case = buildCase({
   extra: {
     case_key: "nightly-import",
     key_evidence: "explicit",
-    gaps: [
-      {
-        id: "g_webhook",
-        kind: "session_deleted",
-        between: ["a_triage", "a_inv_webhook"],
-        at: `${DAY}T02:13:30Z`,
-      },
-    ],
+    gaps: [DELETED],
   },
 });
+
+/** The other cases of the batch, as one of them names them. */
+const othersOf = (own: Alarm) => ALARMS.filter(alarm => alarm !== own);
+
+const batchOf = (own: Alarm): Case["batch"] => ({
+  signal_count: ALARMS.length,
+  cases: othersOf(own).map(alarm => ({
+    case_id: caseId(alarm),
+    title: alarm.title,
+    state: alarm.state ?? "unknown",
+  })),
+});
+
+/** The work that every case of the batch has: the heartbeat, its own investigation and the shared one. */
+function investigated(alarm: Alarm): StepSeed[] {
+  const shared_with_case_ids = othersOf(alarm).map(caseId);
+  return [
+    triage(shared_with_case_ids),
+    {
+      id: "investigator",
+      label: "Investigator",
+      agent: "investigator",
+      role: "research",
+      chosen_attempt_id: `a_inv_${alarm.id}`,
+      attempts: [
+        investigation(alarm, ALARMS.indexOf(alarm)),
+        {
+          id: "a_inv_overview",
+          title: "What changed on the platform last night?",
+          status: "completed",
+          started_at: "02:13:40",
+          ended_at: "02:19:02",
+          asked: "List every deploy and configuration change since yesterday.",
+          returned: "One deploy at 01:52 and no configuration change.",
+          signal_evidence: "unknown",
+          shared_with_case_ids,
+          cause: askedBy("a_triage"),
+        },
+      ],
+    },
+  ];
+}
 
 /** No shared key: the case of one alarm. The other five are cases of their own. */
 export const BATCH_SIGNAL_CASE: Case = buildCase({
@@ -241,40 +284,31 @@ export const BATCH_SIGNAL_CASE: Case = buildCase({
   origin: source("Platform alarms", [alarmSignal(TIMEOUT, false)]),
   main_path: PATH,
   outcome: PULL_REQUEST,
-  steps: [
-    triage(OTHERS.map(caseId)),
-    {
-      id: "investigator",
-      label: "Investigator",
-      agent: "investigator",
-      role: "research",
-      chosen_attempt_id: "a_inv_timeout",
-      attempts: [
-        investigation(TIMEOUT, 0),
-        {
-          id: "a_inv_overview",
-          title: "What changed on the platform last night?",
-          status: "completed",
-          started_at: "02:13:40",
-          ended_at: "02:19:02",
-          asked: "List every deploy and configuration change since yesterday.",
-          returned: "One deploy at 01:52 and no configuration change.",
-          signal_evidence: "unknown",
-          shared_with_case_ids: OTHERS.map(caseId),
-          cause: askedBy("a_triage"),
-        },
-      ],
-    },
-    ...FIX,
-  ],
-  extra: {
-    batch: {
-      signal_count: ALARMS.length,
-      cases: OTHERS.map(alarm => ({
-        case_id: caseId(alarm),
-        title: alarm.title,
-        state: alarm.state ?? "unknown",
-      })),
-    },
-  },
+  steps: [...investigated(TIMEOUT), ...FIX],
+  extra: { batch: batchOf(TIMEOUT) },
 });
+
+/** An alarm that led to no change. Its case ends with Triage, if its investigation has an end. */
+const siblingCase = (alarm: Alarm): Case =>
+  buildCase({
+    id: caseId(alarm),
+    title: alarm.title,
+    state: alarm.state ?? "unknown",
+    day: DAY,
+    opened: "02:10:03",
+    updated: "02:34:05",
+    closed: alarm.attempt.ended_at ? "02:34:05" : undefined,
+    origin: source("Platform alarms", [alarmSignal(alarm, false)]),
+    main_path: ["origin", "triage", "investigator"],
+    steps: investigated(alarm),
+    extra: {
+      batch: batchOf(alarm),
+      gaps: alarm.attempt.session === null ? [DELETED] : [],
+    },
+  });
+
+/** The five cases that `BATCH_SIGNAL_CASE` points at, with the screen state of each one. */
+export const BATCH_SIBLINGS = OTHERS.map(alarm => ({
+  screen: `flow-7-${alarm.id}`,
+  data: siblingCase(alarm),
+}));

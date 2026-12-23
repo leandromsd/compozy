@@ -1,5 +1,9 @@
 /** What each state of the case screen shows: a case, its view and how much of it is open. */
-import { BATCH_CASE, BATCH_SIGNAL_CASE } from "../case-tracking-shared/fixtures/batch";
+import {
+  BATCH_CASE,
+  BATCH_SIBLINGS,
+  BATCH_SIGNAL_CASE,
+} from "../case-tracking-shared/fixtures/batch";
 import {
   CAME_BACK_CASE,
   ORIGIN_DENIED_CASE,
@@ -79,6 +83,7 @@ const SCENARIOS: Record<string, CaseScenario> = {
   "needs-five": { data: FIVE_WAITING_CASE },
   "flow-7": { data: BATCH_SIGNAL_CASE },
   "flow-7-key": { data: BATCH_CASE },
+  ...Object.fromEntries(BATCH_SIBLINGS.map(({ screen, data }) => [screen, { data }])),
   "flow-8": { data: SLICES_CASE },
   "flow-8-handed": { data: HANDED_CASE },
   "flow-10": { data: LETTER_CASE },
@@ -98,6 +103,7 @@ const SCENARIOS: Record<string, CaseScenario> = {
   },
   "result-error": { data: HANDOFF_CASE, confirming: "resolved", saveFails: true },
   "result-resolved": { data: HANDOFF_CASE, statement: RESOLVED },
+  "result-no-action-confirm": { data: NO_FIX_UNSTATED_CASE, confirming: "no_action" },
   "result-no-action": { data: NO_FIX_UNSTATED_CASE, statement: { kind: "no_action" } },
   "result-withdrawn": { data: HANDOFF_CASE, withdrawn: [RESOLVED] },
   "came-back": { data: CAME_BACK_CASE },
