@@ -4,10 +4,9 @@ import * as m from "@compozy/i18n/messages/cases";
 import { useLocale } from "@compozy/i18n/react";
 import { Route } from "@compozy/ui/icons";
 
-import { PageContent } from "@compozy/ui";
-
 import { HANDOFF_CASE } from "../case-tracking-shared/fixtures/handoff";
 import { ReviewFrame } from "../case-tracking-shared/review-frame";
+import { CasePage } from "./case-page";
 import { CaseLoading, CaseReadError, CaseUnavailable } from "./case-placeholders";
 import { CaseScreen } from "./case-screen";
 import { startOf } from "./scenarios";
@@ -116,11 +115,9 @@ function CaseBody({ state }: { state: string }) {
 export default function CasePrototype({ state }: PrototypeProps) {
   return (
     <ReviewFrame glyph={<Route />} state={state} title={<CaseTitle />}>
-      <div className="@container/case min-h-0 flex-1 overflow-y-auto">
-        <PageContent className="px-4 @md/case:px-6 @2xl/case:px-9" density="comfortable">
-          <CaseBody state={state} />
-        </PageContent>
-      </div>
+      <CasePage>
+        <CaseBody state={state} />
+      </CasePage>
     </ReviewFrame>
   );
 }
