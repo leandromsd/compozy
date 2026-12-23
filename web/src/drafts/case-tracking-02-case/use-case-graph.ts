@@ -37,6 +37,7 @@ export function useCaseGraph(model: CaseViewModel) {
     picked,
     pick,
     close,
+    focus,
     /** `Esc` closes one level: first the attempt, then the selected agent or connection. */
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       if (event.key !== "Escape" || !picked) return;

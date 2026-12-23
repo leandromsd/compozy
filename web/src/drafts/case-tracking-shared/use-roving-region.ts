@@ -6,7 +6,8 @@
  */
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 
-const ITEM = "[data-nav]";
+/** A row that opens nothing is disabled and cannot take the focus. */
+const ITEM = "[data-nav]:not(:disabled)";
 /** The attempt that another view selected. */
 const SELECTED = '[data-attempt][aria-expanded="true"], [data-attempt][aria-pressed="true"]';
 
@@ -32,7 +33,11 @@ export interface RovingRegion<T extends HTMLElement> {
   onKeyDown: (event: KeyboardEvent<T>) => void;
 }
 
-export function useRovingRegion<T extends HTMLElement>(onEscape?: () => void): RovingRegion<T> {
+export function useRovingRegion<T extends HTMLElement>(
+  onEscape?: () => void,
+  /** Left on a child whose group is outside the region. */
+  onLeave?: (groupId: string) => void
+): RovingRegion<T> {
   const ref = useRef<T>(null);
   /** The reader moved with the arrows, so the stop is theirs and no longer the selection. */
   const moved = useRef(false);
@@ -80,7 +85,11 @@ export function useRovingRegion<T extends HTMLElement>(onEscape?: () => void): R
     if (!move) return;
     event.preventDefault();
     const next = move();
-    if (!next) return;
+    if (!next) {
+      const { navGroup } = current.dataset;
+      if (event.key === "ArrowLeft" && navGroup) onLeave?.(navGroup);
+      return;
+    }
     moved.current = true;
     makeStop(items, next);
     next.focus();

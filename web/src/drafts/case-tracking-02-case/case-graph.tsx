@@ -58,14 +58,17 @@ function GraphSelection({
   model,
   picked,
   onClose,
+  onLeave,
 }: {
   model: CaseViewModel;
   picked: string;
   onClose: () => void;
+  /** Back to the agent or connection, which is outside this region. */
+  onLeave: (id: string) => void;
 }) {
   const locale = useLocale();
   const { data } = model;
-  const { ref, onKeyDown } = useRovingRegion<HTMLElement>();
+  const { ref, onKeyDown } = useRovingRegion<HTMLElement>(undefined, onLeave);
   const selection = selectionOf(data, picked, locale);
   // Under a long list of agents the selection would open out of sight.
   useEffect(() => {
@@ -123,7 +126,7 @@ export function CaseGraph({ model }: { model: CaseViewModel }) {
   const { data } = model;
   const scale = useTextScale();
   const [measureRef, bounds] = useMeasure<HTMLDivElement>();
-  const { region, picked, pick, close, onKeyDown } = useCaseGraph(model);
+  const { region, picked, pick, close, focus, onKeyDown } = useCaseGraph(model);
   const narrow = bounds.width < CANVAS_FROM * scale;
   return (
     <div className="flex min-w-0 flex-col gap-5" onKeyDown={onKeyDown} ref={region}>
@@ -143,7 +146,7 @@ export function CaseGraph({ model }: { model: CaseViewModel }) {
         ) : null}
       </div>
       {picked ? (
-        <GraphSelection model={model} onClose={close} picked={picked} />
+        <GraphSelection model={model} onClose={close} onLeave={focus} picked={picked} />
       ) : (
         <p className="m-0 text-xs text-muted-foreground">{m.cases_graph_select({}, { locale })}</p>
       )}

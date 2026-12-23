@@ -2,7 +2,7 @@
 import * as m from "@compozy/i18n/messages/cases";
 import { useLocale } from "@compozy/i18n/react";
 import { ChevronRight } from "@compozy/ui/icons";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import {
   Button,
@@ -128,6 +128,23 @@ export function AttemptRow({
 /** Pages of one step. The group already states every total, so a page only adds rows. */
 export function AttemptPager({ model, step }: { model: CaseViewModel; step: Step }) {
   const locale = useLocale();
+  /** Attempts on the page when the reader asked for more. */
+  const before = useRef<ReadonlySet<string> | null>(null);
+  // The last page takes the button away, so the focus goes to the first attempt that it brought.
+  useEffect(() => {
+    const known = before.current;
+    before.current = null;
+    if (!known || step.next_cursor) return;
+    for (const { id } of step.attempts) {
+      const row = known.has(id)
+        ? null
+        : document.querySelector<HTMLElement>(`[data-nav="${CSS.escape(id)}"]`);
+      if (row) {
+        row.focus();
+        return;
+      }
+    }
+  }, [step]);
   if (!step.next_cursor) return null;
   const loaded = step.attempts.length;
   const failed = model.failedStep === step.id;
@@ -135,7 +152,10 @@ export function AttemptPager({ model, step }: { model: CaseViewModel; step: Step
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pl-2 text-xs text-muted-foreground">
       <Button
         data-nav={`more-${step.id}`}
-        onClick={() => model.loadAttempts(step.id)}
+        onClick={() => {
+          before.current = new Set(step.attempts.map(attempt => attempt.id));
+          model.loadAttempts(step.id);
+        }}
         size="sm"
         type="button"
         variant="secondary"
