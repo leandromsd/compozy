@@ -1,5 +1,5 @@
 /** The list, its query and the rows that are loaded. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Filter } from "@compozy/ui";
 
@@ -9,6 +9,8 @@ import type { ListNotice, ListScenario } from "./scenarios";
 const PAGE = 100;
 /** Rows left below the last visible one when the next page starts to load. */
 const AHEAD = 20;
+/** A read long enough to see. */
+const READ_MS = 1200;
 
 export interface ViewChoices {
   sortBy: SortBy;
@@ -38,12 +40,18 @@ export interface CaseListModel {
   loaded: ListResult["items"];
   hasMore: boolean;
   showUpTo: (index: number) => void;
+  /** No read ended yet. */
+  loading: boolean;
   notice: ListNotice | null;
   dismiss: () => void;
+  /** Reads again. Rows that are already here stay in place. */
+  retry: () => void;
 }
 
 export function useCaseList(scenario: ListScenario): CaseListModel {
-  const [cases] = useState(scenario.cases);
+  const { retried } = scenario;
+  const [cases, setCases] = useState(scenario.cases);
+  const [retrying, setRetrying] = useState(false);
   const [text, setText] = useState(scenario.text ?? "");
   const [filters, setFilters] = useState<Filter<string>[]>(scenario.filters ?? []);
   const [noWork, setNoWork] = useState(scenario.noWork ?? false);
@@ -53,6 +61,14 @@ export function useCaseList(scenario: ListScenario): CaseListModel {
   });
   const [count, setCount] = useState(PAGE);
   const [notice, setNotice] = useState<ListNotice | null>(scenario.notice ?? null);
+  useEffect(() => {
+    if (!retrying) return;
+    const read = setTimeout(() => {
+      if (retried) setCases(retried);
+      setRetrying(false);
+    }, READ_MS);
+    return () => clearTimeout(read);
+  }, [retrying, retried]);
   const query: ListQuery = { text, filters, noWork, ...choices };
   const result = runQuery(cases, query);
   const changed = choices.sortBy !== DEFAULTS.sortBy || choices.groupBy !== DEFAULTS.groupBy;
@@ -77,7 +93,12 @@ export function useCaseList(scenario: ListScenario): CaseListModel {
     showUpTo: index => {
       if (index + AHEAD >= count && count < result.items.length) setCount(count + PAGE);
     },
+    loading: retrying || (scenario.loading ?? false),
     notice,
     dismiss: () => setNotice(null),
+    retry: () => {
+      setNotice(null);
+      if (cases.length === 0) setRetrying(true);
+    },
   };
 }

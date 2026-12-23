@@ -57,14 +57,22 @@ function fieldOf(data: CaseSummary, field: string): string | undefined {
   }
 }
 
+const EXCLUDES: ReadonlySet<string> = new Set(["is_not", "is_not_any_of", "excludes_all"]);
+
+function isWithin(data: CaseSummary, period = ""): boolean {
+  const days = PERIOD_DAYS[period] ?? 0;
+  return Date.parse(LIST_NOW) - Date.parse(data.updated_at) <= days * DAY_MS;
+}
+
+/** Every operator that the filter control offers. A case has one value for each field. */
 function passes(data: CaseSummary, { field, operator, values }: Filter<string>): boolean {
+  const own = field === "time" ? data.updated_at : fieldOf(data, field);
+  if (operator === "empty") return !own;
+  if (operator === "not_empty") return Boolean(own);
   if (values.length === 0) return true;
-  if (field === "time") {
-    const days = PERIOD_DAYS[values[0] ?? ""] ?? 0;
-    return Date.parse(LIST_NOW) - Date.parse(data.updated_at) <= days * DAY_MS;
-  }
-  const inside = values.includes(fieldOf(data, field) ?? "");
-  return operator === "is_not" || operator === "is_not_any_of" ? !inside : inside;
+  const matches = (value: string) => (field === "time" ? isWithin(data, value) : value === own);
+  if (operator === "includes_all") return values.every(matches);
+  return values.some(matches) !== EXCLUDES.has(operator);
 }
 
 /** `null`: no match. A match on another signal comes back with that signal (US-001.AC-5). */
@@ -122,7 +130,8 @@ export function runQuery(cases: readonly CaseSummary[], query: ListQuery): ListR
   const noWorkTotal = matched.reduce((sum, data) => sum + (hasWork(data) ? 0 : 1), 0);
   // A filter by "No work started" asks for them too.
   const asked = query.filters.some(
-    filter => filter.field === "state" && filter.values.includes(NO_WORK)
+    ({ field, operator, values }) =>
+      field === "state" && !EXCLUDES.has(operator) && values.includes(NO_WORK)
   );
   const all = searching || query.noWork || asked;
   const rows = matched.filter(data => all || hasWork(data)).sort(order(query.sortBy));

@@ -154,11 +154,12 @@ export function ListToolbar({
           </span>
           <ViewOptions defaultOpen={optionsOpen} model={model} />
         </ListingToolbar.Trailing>
+        {/* A narrow window has no room for the chips. Its filters still clear in one step. */}
         {active > 0 ? (
-          <ListingToolbar.Filters className="min-w-0 basis-full flex-wrap gap-1.5 @max-md/listing-toolbar:hidden">
+          <ListingToolbar.Filters className="min-w-0 basis-full flex-wrap gap-1.5">
             <Filters<string>
               allowMultiple={false}
-              className="contents"
+              className="contents @max-md/listing-toolbar:hidden"
               fields={fields}
               filters={filters}
               onChange={model.setFilters}

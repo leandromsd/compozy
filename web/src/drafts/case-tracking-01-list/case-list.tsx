@@ -115,7 +115,7 @@ function NoWorkRow({ model }: { model: CaseListModel }) {
 export function CaseList({ scenario }: { scenario: ListScenario }) {
   const model = useCaseList(scenario);
   const search = useSearchKey();
-  const { result, notice } = model;
+  const { result, notice, loading } = model;
   const failed = notice === "error" && model.empty;
   return (
     <div className="@container/case flex min-h-0 flex-1 flex-col">
@@ -124,11 +124,11 @@ export function CaseList({ scenario }: { scenario: ListScenario }) {
           model={model}
           optionsOpen={scenario.optionsOpen ?? false}
           searchRef={search}
-          totalKnown={!scenario.loading && !failed}
+          totalKnown={!loading && !failed}
         />
-        {scenario.loading ? null : <ListNotices model={model} />}
+        {loading ? null : <ListNotices model={model} />}
       </div>
-      {scenario.loading ? (
+      {loading ? (
         <div className={GUTTER}>
           <ListLoading />
         </div>
@@ -139,7 +139,7 @@ export function CaseList({ scenario }: { scenario: ListScenario }) {
           {failed ? null : <ListEmpty model={model} />}
         </div>
       )}
-      {scenario.loading || failed ? null : <NoWorkRow model={model} />}
+      {loading || failed ? null : <NoWorkRow model={model} />}
     </div>
   );
 }

@@ -11,6 +11,8 @@ export interface ListScenario {
   cases: () => readonly CaseSummary[];
   notice?: ListNotice;
   loading?: boolean;
+  /** What a new try reads when the first read failed. */
+  retried?: () => readonly CaseSummary[];
   text?: string;
   filters?: Filter<string>[];
   groupBy?: GroupBy;
@@ -41,7 +43,7 @@ const SCENARIOS: Record<string, ListScenario> = {
   "only-no-work": { cases: () => signalsWithoutWork(23) },
   "first-use": { cases: () => [] },
   loading: { cases: FEW, loading: true },
-  error: { cases: () => [], notice: "error" },
+  error: { cases: () => [], notice: "error", retried: FEW },
   "error-kept": { cases: FEW, notice: "error" },
   stale: { cases: FEW, notice: "stale" },
   "new-items": { cases: FEW, notice: "new_items" },

@@ -47,7 +47,7 @@ function Banner({
   const locale = useLocale();
   const retry = (
     <AlertAction>
-      <Button onClick={model.dismiss} size="sm" type="button" variant="secondary">
+      <Button onClick={model.retry} size="sm" type="button" variant="secondary">
         {m.cases_try_again({}, { locale })}
       </Button>
     </AlertAction>
